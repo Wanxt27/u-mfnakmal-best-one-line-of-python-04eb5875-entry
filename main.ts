@@ -28,4 +28,33 @@ if (back.length < 1 || back.length > 500) {
 }
 if (back.trim().length === 0) throw new Error("entry.txt is only white space");
 if (back.includes("\n")) throw new Error("entry.txt must be a single line");
+
+// The line must also be structurally sound Python: every opening
+// delimiter closed, and every part the trick depends on present —
+// the print, the self-passing lambda pair, the unsorted input list,
+// and the pivot partition on both sides.
+const pairs: [string, string][] = [
+  ["(", ")"],
+  ["[", "]"],
+  ["{", "}"],
+];
+for (const [open, close] of pairs) {
+  const opened: number = [...back].filter((c) => c === open).length;
+  const closed: number = [...back].filter((c) => c === close).length;
+  if (opened !== closed) {
+    throw new Error(`entry.txt has ${opened} '${open}' but ${closed} '${close}'`);
+  }
+}
+const required: string[] = [
+  "print(", // the line shows its result
+  "lambda q:q(q,", // outer lambda feeds the list in
+  "lambda s,l:", // inner lambda recurses by passing itself
+  "[5,2,9,1,7,3]", // the unsorted input
+  "l[1:]if x<=l[0]", // left partition: everything up to the pivot
+  "l[1:]if x>l[0]", // right partition: everything above the pivot
+  "[l[0]]", // the pivot itself, reassembled in the middle
+];
+for (const part of required) {
+  if (!back.includes(part)) throw new Error(`entry.txt is missing required part: ${part}`);
+}
 console.log(`wrote ${outPath}: ${back.length} characters, ${Buffer.byteLength(back, "utf8")} bytes`);
